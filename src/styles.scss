@@ -1,0 +1,41 @@
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import 'ngx-toastr/toastr';
+
+:root {
+  --bs-body-font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --bs-border-radius-lg: 0.75rem;
+}
+
+body {
+  margin: 0;
+  background-color: #f8fafc;
+}
+
+.card {
+  border: 0;
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--bs-emphasis-color);
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.9rem 1rem;
+}
+
+.btn {
+  border-radius: 0.6rem;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}

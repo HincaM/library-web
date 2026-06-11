@@ -1,0 +1,127 @@
+<app-page-header
+  title="Gestión de libros"
+  subtitle="Consulta y registra libros asociados a sus autores."
+>
+  <button type="button" class="btn btn-primary" (click)="toggleForm()">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+    {{ showForm() ? 'Cancelar' : 'Nuevo libro' }}
+  </button>
+</app-page-header>
+
+@if (showForm()) {
+  <section class="card form-card shadow-sm mb-4" aria-labelledby="book-form-title">
+    <div class="card-body p-4">
+      <h2 id="book-form-title" class="h5 card-title mb-3">Registrar libro</h2>
+      <form [formGroup]="bookForm" (ngSubmit)="submitBook()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label" for="title">Título</label>
+            <input
+              id="title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              [class.is-invalid]="isInvalid('title')"
+            />
+            @if (isInvalid('title')) {
+              <div class="invalid-feedback">El título es obligatorio.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="year">Año</label>
+            <input
+              id="year"
+              type="number"
+              class="form-control"
+              formControlName="year"
+              [class.is-invalid]="isInvalid('year')"
+              min="1000"
+              max="9999"
+            />
+            @if (isInvalid('year')) {
+              <div class="invalid-feedback">Ingresa un año válido de 4 dígitos.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="genre">Género</label>
+            <input
+              id="genre"
+              type="text"
+              class="form-control"
+              formControlName="genre"
+              [class.is-invalid]="isInvalid('genre')"
+            />
+            @if (isInvalid('genre')) {
+              <div class="invalid-feedback">El género es obligatorio.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="totalPages">Total de páginas</label>
+            <input
+              id="totalPages"
+              type="number"
+              class="form-control"
+              formControlName="totalPages"
+              [class.is-invalid]="isInvalid('totalPages')"
+              min="1"
+            />
+            @if (isInvalid('totalPages')) {
+              <div class="invalid-feedback">Debe ser al menos 1 página.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="authorId">Autor</label>
+            <select
+              id="authorId"
+              class="form-select"
+              formControlName="authorId"
+              [class.is-invalid]="isInvalid('authorId')"
+            >
+              <option [ngValue]="0" disabled>Selecciona un autor</option>
+              @for (author of authors(); track author.id) {
+                <option [ngValue]="author.id">{{ author.fullName }}</option>
+              }
+            </select>
+            @if (isInvalid('authorId')) {
+              <div class="invalid-feedback">Selecciona un autor válido.</div>
+            }
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="toggleForm()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-success" [disabled]="saving() || authors().length === 0">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" role="presentation"></span>
+            }
+            Guardar libro
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+}
+
+<section class="card shadow-sm" aria-labelledby="books-list-title">
+  <div class="card-body p-4">
+    <h2 id="books-list-title" class="h5 mb-3">Listado de libros</h2>
+
+    @if (loading()) {
+      <app-loading-spinner message="Cargando libros..." />
+    } @else if (books().length === 0) {
+      <app-empty-state
+        title="Sin libros"
+        description="No se encontraron libros registrados."
+        icon="bi-journal-x"
+      />
+    } @else {
+      <app-data-table [columns]="columns" [data]="books()" />
+    }
+  </div>
+</section>

@@ -1,0 +1,84 @@
+<app-page-header
+  title="Gestión de usuarios"
+  subtitle="Consulta y registra usuarios con su límite de préstamos."
+>
+  <button type="button" class="btn btn-primary" (click)="toggleForm()">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+    {{ showForm() ? 'Cancelar' : 'Nuevo usuario' }}
+  </button>
+</app-page-header>
+
+@if (showForm()) {
+  <section class="card form-card shadow-sm mb-4" aria-labelledby="user-form-title">
+    <div class="card-body p-4">
+      <h2 id="user-form-title" class="h5 card-title mb-3">Registrar usuario</h2>
+      <form [formGroup]="userForm" (ngSubmit)="submitUser()" novalidate>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label" for="name">Nombre</label>
+            <input
+              id="name"
+              type="text"
+              class="form-control"
+              formControlName="name"
+              [class.is-invalid]="isInvalid('name')"
+              autocomplete="name"
+            />
+            @if (isInvalid('name')) {
+              <div class="invalid-feedback">El nombre es obligatorio.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="maximunNumberBooks">Máximo de libros</label>
+            <input
+              id="maximunNumberBooks"
+              type="number"
+              class="form-control"
+              formControlName="maximunNumberBooks"
+              [class.is-invalid]="isInvalid('maximunNumberBooks')"
+              min="1"
+              aria-describedby="maxBooksHelp"
+            />
+            <div id="maxBooksHelp" class="form-text">
+              Cantidad máxima de libros que puede tener en préstamo.
+            </div>
+            @if (isInvalid('maximunNumberBooks')) {
+              <div class="invalid-feedback">Debe ser al menos 1.</div>
+            }
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-outline-secondary" (click)="toggleForm()">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-success" [disabled]="saving()">
+            @if (saving()) {
+              <span class="spinner-border spinner-border-sm me-2" role="presentation"></span>
+            }
+            Guardar usuario
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+}
+
+<section class="card shadow-sm" aria-labelledby="users-list-title">
+  <div class="card-body p-4">
+    <h2 id="users-list-title" class="h5 mb-3">Listado de usuarios</h2>
+
+    @if (loading()) {
+      <app-loading-spinner message="Cargando usuarios..." />
+    } @else if (users().length === 0) {
+      <app-empty-state
+        title="Sin usuarios"
+        description="No se encontraron usuarios. Crea uno nuevo para comenzar."
+        icon="bi-people"
+      />
+    } @else {
+      <app-data-table [columns]="columns" [data]="users()" />
+    }
+  </div>
+</section>

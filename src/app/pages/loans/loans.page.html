@@ -1,0 +1,130 @@
+<app-page-header
+  title="Préstamos de libros"
+  subtitle="Selecciona un usuario y un libro para registrar el préstamo."
+/>
+
+<section class="card form-card shadow-sm mb-4" aria-labelledby="loan-form-title">
+  <div class="card-body p-4">
+    <h2 id="loan-form-title" class="h5 card-title mb-3">Registrar préstamo</h2>
+    <form [formGroup]="loanForm" (ngSubmit)="submitLoan()" novalidate>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="userId">Usuario</label>
+          <select
+            id="userId"
+            class="form-select"
+            formControlName="userId"
+            [class.is-invalid]="isInvalid('userId')"
+          >
+            <option [ngValue]="0" disabled>Selecciona un usuario</option>
+            @for (user of availableUsers(); track user.id) {
+              <option [ngValue]="user.id">
+                {{ user.name }} ({{ user.currentLoanBooks }}/{{ user.maximunNumberBooks }} préstamos)
+              </option>
+            }
+          </select>
+          @if (isInvalid('userId')) {
+            <div class="invalid-feedback">Selecciona un usuario válido.</div>
+          }
+          @if (users().length > 0 && availableUsers().length === 0) {
+            <div class="form-text text-warning">
+              Todos los usuarios alcanzaron su límite de préstamos.
+            </div>
+          }
+          @if (users().length === 0 && !loadingUsers()) {
+            <div class="form-text">
+              No hay usuarios registrados.
+              <a routerLink="/users">Crear usuario</a>
+            </div>
+          }
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label" for="bookId">Libro</label>
+          <select
+            id="bookId"
+            class="form-select"
+            formControlName="bookId"
+            [class.is-invalid]="isInvalid('bookId')"
+          >
+            <option [ngValue]="0" disabled>Selecciona un libro</option>
+            @for (book of books(); track book.id) {
+              <option [ngValue]="book.id">{{ book.title }} ({{ book.year }})</option>
+            }
+          </select>
+          @if (isInvalid('bookId')) {
+            <div class="invalid-feedback">Selecciona un libro válido.</div>
+          }
+          @if (books().length === 0 && !loadingBooks()) {
+            <div class="form-text">
+              No hay libros registrados.
+              <a routerLink="/books">Crear libro</a>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (selectedUser(); as user) {
+        <div class="alert alert-light border mt-3 mb-0" role="status">
+          <strong>{{ user.name }}</strong> tiene {{ user.currentLoanBooks }} de
+          {{ user.maximunNumberBooks }} préstamos activos.
+        </div>
+      }
+
+      <div class="d-flex justify-content-end mt-4">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="saving() || books().length === 0 || availableUsers().length === 0"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2" role="presentation"></span>
+          }
+          Registrar préstamo
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="card shadow-sm h-100" aria-labelledby="users-reference-title">
+      <div class="card-body p-4">
+        <h2 id="users-reference-title" class="h5 mb-3">Usuarios</h2>
+
+        @if (loadingUsers()) {
+          <app-loading-spinner message="Cargando usuarios..." />
+        } @else if (users().length === 0) {
+          <app-empty-state
+            title="Sin usuarios"
+            description="Registra usuarios antes de crear un préstamo."
+            icon="bi-people"
+          />
+        } @else {
+          <app-data-table [columns]="userColumns" [data]="users()" />
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="card shadow-sm h-100" aria-labelledby="books-reference-title">
+      <div class="card-body p-4">
+        <h2 id="books-reference-title" class="h5 mb-3">Libros</h2>
+
+        @if (loadingBooks()) {
+          <app-loading-spinner message="Cargando libros..." />
+        } @else if (books().length === 0) {
+          <app-empty-state
+            title="Sin libros"
+            description="Registra libros antes de crear un préstamo."
+            icon="bi-journal-x"
+          />
+        } @else {
+          <app-data-table [columns]="bookColumns" [data]="books()" />
+        }
+      </div>
+    </section>
+  </div>
+</div>
